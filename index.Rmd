@@ -1,0 +1,101 @@
+---
+title: "index"
+output:
+  html_document:
+    df_print: paged
+---
+
+# Importing the data
+
+## Cleaning the data
+
+```{r import, eval=TRUE, echo=TRUE, message=FALSE}
+library(readxl) # use package readxl
+HDR25_Statistical_Annex_HDI_Table <- read_excel("HDR25_Statistical_Annex_HDI_Table.xlsx") # read and name file
+View(HDR25_Statistical_Annex_HDI_Table)
+HDR25_Statistical_Annex_HDI_Table # view file
+```
+
+```{r review data, eval=TRUE, echo=TRUE, message=FALSE}
+
+str(HDR25_Statistical_Annex_HDI_Table) # view data types for each column
+head(HDR25_Statistical_Annex_HDI_Table) # view first 6 rows of data
+tail(HDR25_Statistical_Annex_HDI_Table) # view last 6 rows of data
+```
+
+```{r column names, eval=TRUE, echo=TRUE, message=FALSE}
+as.list(HDR25_Statistical_Annex_HDI_Table[4,]) # get a list of the fourth row which is where the real column names are
+colnames(HDR25_Statistical_Annex_HDI_Table) <- as.list(HDR25_Statistical_Annex_HDI_Table[4,]) # use the fourth row to rename the columns
+
+names(HDR25_Statistical_Annex_HDI_Table)[2]=c("Country") # change the name of the second column to country since it was in a different row than the others
+```
+
+```{r remove columns and rows, eval=TRUE, echo=TRUE, message=FALSE}
+
+HDR25_Statistical_Annex_HDI_Table <- HDR25_Statistical_Annex_HDI_Table[-c(1:7),] # remove the first 7 rows
+
+HDR25_Statistical_Annex_HDI_Table <-
+HDR25_Statistical_Annex_HDI_Table[,-c(1,4,6,8,10,12,14,15)] # delete these columns that have nothing in them
+HDR25_Statistical_Annex_HDI_Table # view data
+
+HDR25_Statistical_Annex_HDI_Table <- HDR25_Statistical_Annex_HDI_Table[-c(75,126,170,197:271),] # delete the rows at the bottom that are not needed
+```
+
+```{r fix col names, eval=TRUE, echo=TRUE, message=FALSE}
+
+colnames(HDR25_Statistical_Annex_HDI_Table) # view column names
+
+names(HDR25_Statistical_Annex_HDI_Table)[2]=c("Human_Dev_Index") # change column name to remove spaces
+names(HDR25_Statistical_Annex_HDI_Table)[3]=c("Life_Exp") # change column name to remove spaces
+names(HDR25_Statistical_Annex_HDI_Table)[4]=c("School_Exp") # change column name to remove spaces
+names(HDR25_Statistical_Annex_HDI_Table)[5]=c("Mean_Yrs_School") # change column name to remove spaces
+names(HDR25_Statistical_Annex_HDI_Table)[6]=c("Gross_Nat_Income_per_cap") # change column name to remove spaces
+names(HDR25_Statistical_Annex_HDI_Table)[7]=c("Rank_GNI_minus_HDI") # change column name to remove spaces
+
+colnames(HDR25_Statistical_Annex_HDI_Table) # view column names
+```
+
+## Formatting the data
+
+```{r NA Values, eval=TRUE, echo=TRUE, message=FALSE}
+
+HDR25_Statistical_Annex_HDI_Table$Human_Dev_Index=as.numeric(HDR25_Statistical_Annex_HDI_Table$Human_Dev_Index) # change column to numeric data type
+HDR25_Statistical_Annex_HDI_Table$Life_Exp=as.numeric(HDR25_Statistical_Annex_HDI_Table$Life_Exp) # change column to numeric data type
+HDR25_Statistical_Annex_HDI_Table$School_Exp=as.numeric(HDR25_Statistical_Annex_HDI_Table$School_Exp) # change column to numeric data type
+HDR25_Statistical_Annex_HDI_Table$Mean_Yrs_School=as.numeric(HDR25_Statistical_Annex_HDI_Table$Mean_Yrs_School) # change column to numeric data type
+HDR25_Statistical_Annex_HDI_Table$Gross_Nat_Income_per_cap=as.numeric(HDR25_Statistical_Annex_HDI_Table$Gross_Nat_Income_per_cap) # change column to numeric data type
+HDR25_Statistical_Annex_HDI_Table$Rank_GNI_minus_HDI=as.numeric(HDR25_Statistical_Annex_HDI_Table$Rank_GNI_minus_HDI) # change column to numeric data type
+
+str(HDR25_Statistical_Annex_HDI_Table) # view data types for each column
+summary(HDR25_Statistical_Annex_HDI_Table) # view statistical summary
+```
+
+## Analyzing the data
+
+```{r Compute Mean, eval=TRUE, echo=TRUE, message=FALSE}
+
+library(dplyr) # use package dplyr
+HDR25_Statistical_Annex_HDI_Table |>
+  group_by() |>
+  summarize(Life_Exp_Mean = mean(Life_Exp),
+            School_Exp_Mean = mean(School_Exp),
+            Mean_Yrs_School_Mean = mean(Mean_Yrs_School),
+            Gross_Nat_Income_per_cap_Mean = mean(Gross_Nat_Income_per_cap)) # Calculate and show the mean of each column listed
+```
+
+# Save and Export
+
+```{r Save RDS, eval=TRUE, echo=TRUE, message=FALSE}
+saveRDS(HDR25_Statistical_Annex_HDI_Table,"HDR_Cleaned_Formatted.RDS") # code is saving the file as an RDS file
+```
+
+```{r Read RDS, eval=TRUE, echo=TRUE, message=FALSE}
+HDR_Cleaned_FormattedRDS=readRDS("HDR_Cleaned_Formatted.RDS") # code is reading the RDS file
+str(HDR_Cleaned_FormattedRDS) # code is checking the data types of the RDS file
+```
+
+```{r Save and Read CSV, eval=TRUE, echo=TRUE, message=FALSE}
+write.csv(HDR25_Statistical_Annex_HDI_Table,"HDR_Cleaned_Formatted.csv", row.names = FALSE) # code is saving the data frame as a csv file
+HDR_Cleaned_FormattedCSV=read.csv("HDR_Cleaned_Formatted.csv") # code is reading the csv file
+str(HDR_Cleaned_FormattedCSV) # code is checking the data types of the csv file
+```
